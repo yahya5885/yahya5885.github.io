@@ -6,7 +6,7 @@ ZS=(*.zip)
 if [ ${#ZS[@]} -gt 0 ]; then
   for z in "${ZS[@]}"; do unzip -o "$z" -d .; rm -f "$z"; done
 fi
-find . -not -path './.git/*' -type f -name '[0-9]*-*' | while read f; do
+find . -path './.git' -prune -o -path './.github' -prune -o -type f -name '[0-9]*-*' -print | while read f; do
   d=$(dirname "$f"); b=$(basename "$f" | sed 's/^[0-9]*-//')
   mv "$f" "$d/$b"
 done
