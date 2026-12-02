@@ -16,7 +16,7 @@ header{background:#ffffff;border-bottom:1px solid #eee;padding:16px 5%;display:f
 .count{color:#777;font-size:13px;padding:0 5% 6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;padding:10px 5% 40px}
 .card{background:#fff;border:1px solid #eee;border-radius:16px;padding:18px 8px 12px;text-align:center;cursor:pointer;transition:.15s}
-.card:hover{border-color:#4f6df5;transform:translateY(-2px)}
+@media(hover:hover){.card:hover{border-color:#4f6df5;transform:translateY(-2px)}}
 .card img{width:64px;height:64px;object-fit:contain}
 .card .n{font-size:13px;font-weight:600;margin-top:8px;color:#222}
 .badge{display:inline-block;font-size:10px;background:#fde68a;color:#92400e;border-radius:999px;padding:2px 8px;margin-top:5px}
@@ -31,6 +31,7 @@ header{background:#ffffff;border-bottom:1px solid #eee;padding:16px 5%;display:f
 #x{position:absolute;top:12px;left:14px;background:#f1f1f4;border:none;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
 footer{text-align:center;color:#999;font-size:12px;padding:18px;border-top:1px solid #eee}
 .sb{padding:14px 5% 0}.sb input{width:100%;font:inherit;font-size:16px;padding:13px 18px;border:1px solid #ddd;border-radius:999px;background:#fff;outline:none;direction:rtl}.sb input:focus{border-color:#4f6df5;box-shadow:0 0 0 3px rgba(79,109,245,.15)}.empty{grid-column:1/-1;text-align:center;color:#888;padding:30px}
+*{-webkit-tap-highlight-color:transparent}button,.chip,.dl,.card{outline:none!important;-webkit-user-select:none;user-select:none}button:focus,button:active,.chip:active,.chip:focus,.card:active,.card:focus{box-shadow:none}.chip:not(.on):active,.chip:not(.on):focus{background:#fff;color:inherit;border-color:#ddd}.card:active,.card:focus{border-color:#eee;transform:none}.dl:active,.dl:focus{background:#1a1f3d;color:#fff}.dl.alt:active,.dl.alt:focus{background:#4f6df5}#x:active,#x:focus{background:#f1f1f4}
 </style>
 </head>
 <body>
