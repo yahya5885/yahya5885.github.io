@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><script>(function(){var PV="20261203n";if(location.search.indexOf("pv="+PV)<0){location.replace(location.pathname+"?pv="+PV+location.hash)}})()</script>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><script>(function(){var PV="20261203p";if(location.search.indexOf("pv="+PV)<0){location.replace(location.pathname+"?pv="+PV+location.hash)}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تصميم | أيقونات مجانية</title>
 <style>
@@ -171,12 +171,18 @@ function renderGrid(){
   list.forEach(i => {
     const d = document.createElement('div');
     d.className = 'card'; d.dataset.s = i.s;
-    const o0 = (i.k === 'soc' ? socUri(i) : 'assets/' + i.s + (i.k === 'gif' ? '-anim.svg' : '.' + i.k) + '?v=' + V);
-    d.innerHTML = '<img loading="lazy" data-o="' + o0 + '" src="' + (CH[i.s] ? CH[i.s].u : o0) + '" alt="' + i.n + '"><div class="n">' + i.n + '</div>' + (i.k === 'gif' ? '<span class="badge">متحركة</span>' : '');
+    const o0 = origUrl(i);
+    d.innerHTML = '<img loading="lazy" data-o="' + o0 + '" src="' + (CH[i.s] ? CH[i.s].u : (i.k === 'soc' ? o0 : BLANK)) + '" alt="' + i.n + '"><div class="n">' + i.n + '</div>' + (i.k === 'gif' ? '<span class="badge">متحركة</span>' : '');
     d.onclick = () => openOv(i);
     grid.appendChild(d);
+    if(!CH[i.s]&&i.k!=='soc'){const im=d.querySelector('img');im._i=i;if(IO)IO.observe(im);else getSvg(i).then(x=>{im.src=svgUri(recolor(x,BLK));}).catch(()=>{im.src=o0;});}
   });
 }
+const BLK={id:'black',mono:1,a:'#000000',b:'#000000',acc:'#000000',wh:'#ffffff',dot:'#000000'};
+const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function origUrl(i){return i.k==='soc'?socUri(i):'assets/'+i.s+(i.k==='gif'?'-anim.svg':'.'+i.k)+'?v='+V;}
+function svgUri(s){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);}
+const IO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;IO.unobserve(e.target);const im=e.target,i=im._i;if(CH[i.s])return;getSvg(i).then(t=>{if(!CH[i.s])im.src=svgUri(recolor(t,BLK));}).catch(()=>{im.src=im.dataset.o;});});},{rootMargin:'400px'}):null;
 function openOv(i){
   document.getElementById('pimg').src = i.k === 'soc' ? socUri(i) : 'assets/' + i.s + (i.k === 'gif' ? '-anim.svg' : '.' + i.k) + '?v=' + V;
   document.getElementById('pname').textContent = i.n;
@@ -206,14 +212,14 @@ function schemes(t,i){
   const p=PAL[k];
   return [
    {id:'white',a:'#ffffff',b:'#e5e7eb',acc:'#cbd5e1',wh:'#94a3b8',dot:'#ffffff',dk:1},
-   {id:'black',a:'#111827',b:'#374151',acc:'#6b7280',wh:'#ffffff',dot:'#111827'},
+   {id:'black',mono:1,a:'#000000',b:'#000000',acc:'#000000',wh:'#ffffff',dot:'#000000'},
    {id:'orig',orig:1,dot:'linear-gradient(135deg,'+oa+','+(t.match(/stop-color="(#[0-9A-Fa-f]{6})"[^>]*\/>\s*<\/linearGradient>/)||[0,oa])[1]+')'},
    {id:'alt',a:p[0],b:p[1],acc:mix(p[0],.55),wh:'#ffffff',dot:'linear-gradient(135deg,'+p[0]+','+p[1]+')'}
   ];
 }
 function recolor(t,s){
   if(s.orig)return t;
-  if(t.indexOf('data-multi')>=0){const pal=[s.a,s.b,s.acc,mix(s.a,.5)],seen=[];return t.replace(/(fill|stroke)="(#[0-9A-Fa-f]{6})"/g,(m,at,c)=>{let k=seen.indexOf(c);if(k<0){seen.push(c);k=seen.length-1;}return at+'="'+pal[k%4]+'"';});}
+  if(t.indexOf('data-multi')>=0){const pal=s.mono?[s.a,s.a,s.a,s.a]:[s.a,s.b,s.acc,mix(s.a,.5)],seen=[];return t.replace(/(fill|stroke)="(#[0-9A-Fa-f]{6})"/g,(m,at,c)=>{let k=seen.indexOf(c);if(k<0){seen.push(c);k=seen.length-1;}return at+'="'+pal[k%4]+'"';});}
   let idx=0;
   t=t.replace(/<stop([^>]*?)stop-color="(#[0-9A-Fa-f]{3,8})"([^>]*?)\/>/g,(m,a,c,b)=>{if(/stop-opacity/.test(a+b))return m;return '<stop'+a+'stop-color="'+((idx++%2)?s.b:s.a)+'"'+b+'/>';});
   // idx parity resets per gradient: stops come in pairs
@@ -231,8 +237,8 @@ function applyScheme(s,u){
   curUrl=URL.createObjectURL(new Blob([out],{type:'image/svg+xml'}));
   document.getElementById('pimg').src=curUrl;
   a.onclick=null;
-  if(u){const so=s.orig&&i.k!=='soc'&&i.k!=='gif';if(so)delete CH[i.s];else CH[i.s]={s:s,u:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(out)};
-    document.querySelectorAll('.card').forEach(c=>{if(c.dataset.s===i.s){const im=c.querySelector('img');if(im)im.src=so?im.dataset.o:CH[i.s].u;}});}
+  if(u){const so=s.orig&&i.k!=='soc';CH[i.s]={s:s,u:so?origUrl(i):svgUri(out)};
+    document.querySelectorAll('.card').forEach(c=>{if(c.dataset.s===i.s){const im=c.querySelector('img');if(im)im.src=CH[i.s].u;}});}
   const sfx=s.orig?'':'-'+s.id;
   if(i.k==='gif'){
     a.href=O?'assets/'+i.s+'-anim.svg?v='+V:curUrl;a.setAttribute('download',i.s+'-anim'+sfx+'.svg');
@@ -248,7 +254,7 @@ async function setupColors(i){
   if(curIcon!==i)return;
   const ss=schemes(curSvg,i);
   ss.forEach(s=>{const b=document.createElement('button');b.className='cd'+(s.id==='white'?' w':'');b.dataset.id=s.id;b.style.background=s.dot;b.setAttribute('aria-label','لون');b.onclick=()=>applyScheme(s,1);box.appendChild(b);});
-  applyScheme(CH[i.s]?CH[i.s].s:ss[2]);
+  applyScheme(CH[i.s]?CH[i.s].s:(i.k==='soc'?ss[2]:ss[1]));
 }
 function closeOv(){ document.getElementById('ov').classList.remove('open'); }
 document.getElementById('ov').addEventListener('click', e => { if (e.target.id === 'ov') closeOv(); });
