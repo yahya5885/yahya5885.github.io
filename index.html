@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><script>(function(){var PV="20261203l";if(location.search.indexOf("pv="+PV)<0){location.replace(location.pathname+"?pv="+PV+location.hash)}})()</script>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><script>(function(){var PV="20261203m";if(location.search.indexOf("pv="+PV)<0){location.replace(location.pathname+"?pv="+PV+location.hash)}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تصميم | أيقونات مجانية</title>
 <style>
@@ -169,8 +169,9 @@ function renderGrid(){
   if(!list.length){ grid.innerHTML = '<div class="empty">لا توجد نتائج لهذا البحث</div>'; return; }
   list.forEach(i => {
     const d = document.createElement('div');
-    d.className = 'card';
-    d.innerHTML = '<img loading="lazy" src="' + (i.k === 'soc' ? socUri(i) : 'assets/' + i.s + (i.k === 'gif' ? '-anim.svg' : '.' + i.k) + '?v=' + V) + '" alt="' + i.n + '"><div class="n">' + i.n + '</div>' + (i.k === 'gif' ? '<span class="badge">متحركة</span>' : '');
+    d.className = 'card'; d.dataset.s = i.s;
+    const o0 = (i.k === 'soc' ? socUri(i) : 'assets/' + i.s + (i.k === 'gif' ? '-anim.svg' : '.' + i.k) + '?v=' + V);
+    d.innerHTML = '<img loading="lazy" data-o="' + o0 + '" src="' + (CH[i.s] ? CH[i.s].u : o0) + '" alt="' + i.n + '"><div class="n">' + i.n + '</div>' + (i.k === 'gif' ? '<span class="badge">متحركة</span>' : '');
     d.onclick = () => openOv(i);
     grid.appendChild(d);
   });
@@ -217,10 +218,10 @@ function recolor(t,s){
   // idx parity resets per gradient: stops come in pairs
   return t.replace(/(<(?:path|rect|circle|g|ellipse|polygon|line)[^>]*?\s(?:fill|stroke)=")(#[0-9A-Fa-f]{3,6})(")/g,(m,a,c,b)=>{const w=/^#f{3}(f{3})?$/i.test(c);if(!w&&/^<rect[^>]*rx="116"/.test(a))return a+s.a+b;return a+(w?s.wh:s.acc)+b;});
 }
-let curIcon=null,curSvg=null,curScheme=null,curUrl=null;
+const CH={};let curIcon=null,curSvg=null,curScheme=null,curUrl=null;
 function pngBlob(svg){return new Promise(res=>{const im=new Image();const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(im,0,0,512,512);c.toBlob(b=>{URL.revokeObjectURL(u);res(b);});};im.src=u;});}
 function dlPng(svg,name){pngBlob(svg).then(b=>{const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=name;document.body.appendChild(l);l.click();l.remove();});}
-function applyScheme(s){
+function applyScheme(s,u){
   curScheme=s;
   document.querySelectorAll('.cd').forEach(b=>b.classList.toggle('on',b.dataset.id===s.id));
   document.getElementById('pimgw').classList.toggle('dk',!!s.dk);
@@ -229,6 +230,8 @@ function applyScheme(s){
   curUrl=URL.createObjectURL(new Blob([out],{type:'image/svg+xml'}));
   document.getElementById('pimg').src=curUrl;
   a.onclick=null;
+  if(u){const so=s.orig&&i.k!=='soc'&&i.k!=='gif';if(so)delete CH[i.s];else CH[i.s]={s:s,u:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(out)};
+    document.querySelectorAll('.card').forEach(c=>{if(c.dataset.s===i.s){const im=c.querySelector('img');if(im)im.src=so?im.dataset.o:CH[i.s].u;}});}
   const sfx=s.orig?'':'-'+s.id;
   if(i.k==='gif'){
     a.href=O?'assets/'+i.s+'-anim.svg?v='+V:curUrl;a.setAttribute('download',i.s+'-anim'+sfx+'.svg');
@@ -243,8 +246,8 @@ async function setupColors(i){
   try{curSvg=await getSvg(i);}catch(e){return;}
   if(curIcon!==i)return;
   const ss=schemes(curSvg,i);
-  ss.forEach(s=>{const b=document.createElement('button');b.className='cd'+(s.id==='white'?' w':'');b.dataset.id=s.id;b.style.background=s.dot;b.setAttribute('aria-label','لون');b.onclick=()=>applyScheme(s);box.appendChild(b);});
-  applyScheme(ss[2]);
+  ss.forEach(s=>{const b=document.createElement('button');b.className='cd'+(s.id==='white'?' w':'');b.dataset.id=s.id;b.style.background=s.dot;b.setAttribute('aria-label','لون');b.onclick=()=>applyScheme(s,1);box.appendChild(b);});
+  applyScheme(CH[i.s]?CH[i.s].s:ss[2]);
 }
 function closeOv(){ document.getElementById('ov').classList.remove('open'); }
 document.getElementById('ov').addEventListener('click', e => { if (e.target.id === 'ov') closeOv(); });
@@ -252,7 +255,7 @@ function toggleSearch(){ const h=document.querySelector('header'), q=document.ge
 document.addEventListener('keydown', e => { if(e.key==='Escape' && document.querySelector('header').classList.contains('so')) toggleSearch(); });
 document.getElementById('q').addEventListener('input', e => { qv = e.target.value; renderGrid(); });
 function hsl2hex(h,sa,l){sa/=100;l/=100;const k=n=>(n+h/30)%12,a=sa*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');}
-document.getElementById('hue').addEventListener('input',e=>{if(!curSvg)return;const h=+e.target.value,a=hsl2hex(h,88,60),b=hsl2hex(h,80,40);applyScheme({id:'custom',a:a,b:b,acc:mix(a,.55),wh:'#ffffff',dot:a});});
+document.getElementById('hue').addEventListener('input',e=>{if(!curSvg)return;const h=+e.target.value,a=hsl2hex(h,88,60),b=hsl2hex(h,80,40);applyScheme({id:'custom',a:a,b:b,acc:mix(a,.55),wh:'#ffffff',dot:a},1);});
 renderCats(); renderGrid();
 </script>
 </body>
